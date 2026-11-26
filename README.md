@@ -53,7 +53,7 @@ Da qui in avanti si lavora **in Visual Studio Code**, nella cartella scaricata s
    Si scrive un messaggio che dica che cosa è stato fatto, si preme *Commit* e poi *Sincronizza*.
    > Il messaggio non è facoltativo: senza, il pulsante *Commit* non conclude niente, ed è il motivo per cui a volte sembra che non funzioni. Bastano poche parole, come «prima versione di es1» o «colori più scuri e sfondo nero».
 
-Dopo circa un minuto il lavoro è online all'indirizzo `https://pier-4.github.io/aa2627-tnmi-es/es1/`, con il proprio nome utente di GitHub al posto di `pier-4` e la cartella giusta al posto di `es1`.
+Dopo circa un minuto il lavoro è online all'indirizzo `https://pier-4.github.io/aa2627-tnmi-es/es1/`, con il nome utente di GitHub al posto di `pier-4` e la cartella giusta al posto di `es1`.
 
 Le cartelle si chiamano `es1`, `es2` e così via: sono gli stessi nomi delle consegne sul sito, e non sono nomi liberi, perché su quelli si costruiscono l'indirizzo del lavoro pubblicato e il collegamento con la consegna.
 
