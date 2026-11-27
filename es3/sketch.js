@@ -102,7 +102,7 @@ const PASSI_SCIA = 9; // toni della scia, dal fondo al colore della goccia
 // ============================================================
 // INCRESPATURE
 // ============================================================
-const FORZA_INCRESPATURA = 1.6; // righe di spostamento verso l'alto
+const FORZA_INCRESPATURA = 0.8; // righe di spostamento verso l'alto
 const RAGGIO_INCRESPATURA = 2; // colonne coinvolte
 const TEMPO_DECADIMENTO = 0.1; // secondi, il colpetto svanisce in fretta
 const DURATA_INCRESPATURA = 0.45; // secondi
@@ -121,6 +121,43 @@ const PASSI_CORPO = 8; // varianti di colore della massa d'acqua
 // LOOK E TIMELINE
 // ============================================================
 const TRANSIZIONE = 1.5; // secondi di passaggio sfumato fra due look
+
+// ============================================================
+// TREMOLE ALL'INGRESSO DI OGNI LOOK
+// ============================================================
+const TREMOLE_AMPIEZZA = 3.0; // righe, prima della riduzione dovuta al cambio d'onda
+const TREMOLE_SMARZIMENTO = 0.2; // secondi, dopo tre volte è quasi finito
+const TREMOLE_FREQUENZA = 25; // radianti al secondo
+const TREMOLE_SFASAMENTO = 0.45; // radianti per colonna
+
+// ============================================================
+// EVOLUZIONE DI PIANO_BASSO (31.55 - 56.9 s)
+// ============================================================
+const PB_ONDA_GRAVE = 0.9; // righe, all'inizio della salita
+const PB_ONDA_ACUTA = 4.0; // righe, quando il suono è molto alto
+const PB_PICCO_GRAVE = 1; // moltiplicatore dei picchi dello spettro
+const PB_PICCO_ACUTO = 2.9; // picchi più alti nella parte acuta
+const PB_LUNGHEZZA_GRAVE = 2; // caratteri per goccia
+const PB_LUNGHEZZA_ACUTA = 1;
+const PB_PASSO_ACQUA_GRAVE = 2; // una riga di punti ogni 2 celle
+const PB_PASSO_ACQUA_ACUTO = 4; // una ogni 4: corpo più sottile
+const PB_CARATTERI_ACUTI = ["'", ".", "`"];
+
+// ============================================================
+// INTENSITÀ DELLE SEZIONI (MEDIO_ALTO finale = 100%)
+// ============================================================
+const INTENSITA_INIZIO = 0.5;
+const INTENSITA_MEDIO_ALTO = 0.7;
+const INTENSITA_FANTASMA = 0.5;
+const INTENSITA_CAMPANELLO = 0.5;
+
+function ondaPerIntensita(frazione) {
+  return PB_ONDA_ACUTA * frazione;
+}
+
+function piccoPerIntensita(frazione) {
+  return PB_PICCO_ACUTO * frazione;
+}
 
 // I sei look sono riutilizzabili: la timeline li richiama per nome, così
 // quando uno ritorna è identico a com'era la volta prima. Ogni look tiene
@@ -143,7 +180,10 @@ const LOOK = {
     ventoOscillazione: 0, // ampiezza dell'oscillazione del vento
     ventoVelocita: 1, // velocità dell'oscillazione, in radianti al secondo
     scia: 0, // campioni di scia lasciati dalla goccia
-    ondaAltezza: 0.25, // righe di ondulazione della superficie
+    passoCorpo: 2, // una riga di punti ogni 2 celle
+    evoluzione: 0,
+    piccoAltezza: piccoPerIntensita(INTENSITA_INIZIO),
+    ondaAltezza: ondaPerIntensita(INTENSITA_INIZIO), // righe di ondulazione della superficie
     ondaLarghezza: 0.22, // radianti per colonna
     ondaVelocita: 0.6, // radianti al secondo
     tremolio: 0, // quanto pesa la seconda armonica dell'onda
@@ -166,7 +206,10 @@ const LOOK = {
     ventoOscillazione: 0,
     ventoVelocita: 1,
     scia: 0,
-    ondaAltezza: 0.45,
+    passoCorpo: 2,
+    evoluzione: 0,
+    piccoAltezza: piccoPerIntensita(INTENSITA_MEDIO_ALTO),
+    ondaAltezza: ondaPerIntensita(INTENSITA_MEDIO_ALTO),
     ondaLarghezza: 0.24,
     ondaVelocita: 0.85,
     tremolio: 0.15,
@@ -189,7 +232,10 @@ const LOOK = {
     ventoOscillazione: 16, // il vento va piano a destra e a sinistra
     ventoVelocita: 0.8,
     scia: 26, // immagine residua lunga e molto sfumata
-    ondaAltezza: 0.5,
+    passoCorpo: 2,
+    evoluzione: 0,
+    piccoAltezza: piccoPerIntensita(INTENSITA_FANTASMA),
+    ondaAltezza: ondaPerIntensita(INTENSITA_FANTASMA),
     ondaLarghezza: 0.33,
     ondaVelocita: 0.9,
     tremolio: 0.8,
@@ -206,13 +252,16 @@ const LOOK = {
     caratteriPioggia: ["|", "!", "l"],
     densita: 0.7,
     velocita: 0.7,
-    lunghezzaBase: 2, // gocce pesanti, lunghe
+    lunghezzaBase: PB_LUNGHEZZA_GRAVE, // gocce pesanti, lunghe
     lunghezzaBanda: 1,
     vento: 0, // cade dritta
     ventoOscillazione: 0,
     ventoVelocita: 1,
     scia: 0,
-    ondaAltezza: 0.9, // onda ampia e lenta
+    passoCorpo: PB_PASSO_ACQUA_GRAVE,
+    evoluzione: 0,
+    piccoAltezza: 1,
+    ondaAltezza: PB_ONDA_GRAVE, // onda ampia e lenta
     ondaLarghezza: 0.14,
     ondaVelocita: 0.4,
     tremolio: 0.05,
@@ -235,7 +284,10 @@ const LOOK = {
     ventoOscillazione: 0,
     ventoVelocita: 1,
     scia: 0,
-    ondaAltezza: 0.22, // onda sottile e frequente
+    passoCorpo: 2,
+    evoluzione: 0,
+    piccoAltezza: piccoPerIntensita(INTENSITA_CAMPANELLO),
+    ondaAltezza: ondaPerIntensita(INTENSITA_CAMPANELLO), // frequente, ma ora più alta
     ondaLarghezza: 0.8,
     ondaVelocita: 2,
     tremolio: 0.3,
@@ -258,6 +310,9 @@ const LOOK = {
     ventoOscillazione: 0,
     ventoVelocita: 1,
     scia: 0,
+    passoCorpo: 2,
+    evoluzione: 0,
+    piccoAltezza: 1,
     ondaAltezza: 0.12, // acqua calma
     ondaLarghezza: 0.12,
     ondaVelocita: 0.3,
@@ -267,16 +322,24 @@ const LOOK = {
 };
 
 // La timeline richiama i look per nome. I secondi si possono correggere qui;
-// evolviFino segna la fine dell'evoluzione interna al look PIANO_BASSO.
+// evolviFino segna la fine dell'evoluzione interna al look PIANO_BASSO;
+// override vale solo per quella sezione, senza cambiare il look condiviso.
 const TIMELINE = [
   { inizio: 0.0, look: "INIZIO" },
   { inizio: 6.3, look: "MEDIO_ALTO" },
   { inizio: 18.9, look: "FANTASMA" },
-  { inizio: 31.55, look: "PIANO_BASSO", evolviFino: 57.0 },
-  { inizio: 57.0, look: "CAMPANELLO" },
-  { inizio: 63.0, look: "PIANO_BASSO" },
-  { inizio: 68.45, look: "CAMPANELLO" },
-  { inizio: 75.75, look: "MEDIO_ALTO" },
+  { inizio: 31.55, look: "PIANO_BASSO", evolviFino: 56.9 },
+  { inizio: 56.9, look: "CAMPANELLO" },
+  { inizio: 63.1, look: "PIANO_BASSO" },
+  { inizio: 68.55, look: "CAMPANELLO" },
+  {
+    inizio: 75.75,
+    look: "MEDIO_ALTO",
+    override: {
+      ondaAltezza: PB_ONDA_ACUTA,
+      piccoAltezza: PB_PICCO_ACUTO,
+    },
+  },
   { inizio: 99.5, look: "FINALE" },
 ];
 
@@ -304,6 +367,7 @@ const Y_AUTORE = 82;
 // DEBUG
 // ============================================================
 const DEBUG = false; // true: dati, barre ASCII e tasti di salto
+const LOG_CAMBI_LOOK = false; // true: un console.log per ogni passaggio della timeline
 const BANDE_DEBUG = 8; // quante bande mostrare
 const LARGHEZZA_BARRA = 12; // caratteri di ogni barra
 const DIMENSIONE_DEBUG = 10;
@@ -322,6 +386,7 @@ let bande = []; // valori 0-1 già smussati, uno per banda del disegno
 let bassoSmussato = 0; // energia media delle bande basse, smussata
 let ampiezzaSmussata = 0; // ampiezza globale filtrata, da 0 a 1
 let tempo = 0; // tempo accumulato con deltaTime, in secondi
+let ultimoIndiceLook = -1; // indice dell'ultimo cambio di look loggato
 
 let superficie = []; // riga della cresta per ogni colonna
 let spostamenti = []; // increspature sommate, in righe, per colonna
@@ -350,6 +415,9 @@ let coloreDebug;
 // ============================================================
 async function setup() {
   createCanvas(windowWidth, windowHeight);
+
+  // serve a capire se il browser ha ricaricato il file modificato
+  if (LOG_CAMBI_LOOK) console.log("E3: sketch caricato");
 
   textFont("monospace");
   textAlign(CENTER, CENTER);
@@ -397,7 +465,7 @@ function draw() {
 
   aggiornaAudio(dt);
   aggiornaIncrespature(dt);
-  calcolaSuperficie(dt, attivo.look);
+  calcolaSuperficie(dt, attivo);
   aggiornaPioggia(dt, attivo.look);
   controllaFineBrano();
 
@@ -451,9 +519,7 @@ function smussa(attuale, obiettivo, dt, tempoSalita, tempoDiscesa) {
 // valore 0-1 di una banda: media in decibel delle sue frequenze
 function valoreBanda(i) {
   const primo = indiceFrequenza(FREQ_MIN * Math.pow(RAPPORTO_BANDE, i));
-  const ultimo = indiceFrequenza(
-    FREQ_MIN * Math.pow(RAPPORTO_BANDE, i + 1),
-  );
+  const ultimo = indiceFrequenza(FREQ_MIN * Math.pow(RAPPORTO_BANDE, i + 1));
   const fine = Math.max(primo, ultimo - 1);
 
   let somma = 0;
@@ -479,7 +545,7 @@ function indiceFrequenza(frequenza) {
   const nyquist = getAudioContext().sampleRate / 2;
 
   return constrain(
-    round(frequenza / nyquist * spettro.length),
+    round((frequenza / nyquist) * spettro.length),
     0,
     spettro.length - 1,
   );
@@ -495,10 +561,7 @@ function posizioneBrano() {
   if (!brano) return 0;
 
   if (stato === STATO.IN_RIPRODUZIONE) {
-    const trascorso = Math.max(
-      0,
-      getAudioContext().currentTime - inizioBrano,
-    );
+    const trascorso = Math.max(0, getAudioContext().currentTime - inizioBrano);
 
     return Math.min(trascorso, brano.duration());
   }
@@ -547,24 +610,58 @@ function evoluzioneSegmento(segmento, posizione) {
   );
 }
 
-function lookConEvoluzione(nome, evoluzione) {
-  // PIANO_BASSO ha uno stato grave e uno acuto: l'evoluzione che passa
-  // dall'uno all'altro si aggiunge nel passo successivo. Per ora il look
-  // resta nello stato grave, ma il valore è già calcolato e visibile in DEBUG.
-  return LOOK[nome];
+function lookConEvoluzione(nome, evoluzione, override = {}) {
+  // solo PIANO_BASSO cambia dentro la sua sezione: il registro sale verso
+  // l'acuto. Cambia l'ampiezza dell'onda, non la sua velocità, così la fase
+  // non scorre e non ricompare il terremoto delle transizioni.
+  // override serve alle singole sezioni: il MEDIO_ALTO finale eredita
+  // l'altezza acuta senza cambiare il look usato all'inizio del brano.
+  if (nome !== "PIANO_BASSO") return { ...LOOK[nome], ...override };
+
+  return {
+    ...LOOK.PIANO_BASSO,
+    evoluzione: evoluzione,
+    ondaAltezza: lerp(PB_ONDA_GRAVE, PB_ONDA_ACUTA, evoluzione),
+    piccoAltezza: lerp(PB_PICCO_GRAVE, PB_PICCO_ACUTO, evoluzione),
+    lunghezzaBase: round(
+      lerp(PB_LUNGHEZZA_GRAVE, PB_LUNGHEZZA_ACUTA, evoluzione),
+    ),
+    passoCorpo: round(
+      lerp(PB_PASSO_ACQUA_GRAVE, PB_PASSO_ACQUA_ACUTO, evoluzione),
+    ),
+    ...override,
+  };
 }
 
 // look del momento, già fuso con quello precedente durante la transizione
 function lookAttivo(posizione) {
   const indice = indiceSegmento(posizione);
   const segmento = TIMELINE[indice];
+
+  // un solo messaggio per passaggio, con il tempo letto dall'audio
+  if (LOG_CAMBI_LOOK && indice !== ultimoIndiceLook) {
+    ultimoIndiceLook = indice;
+
+    console.log(
+      "look " +
+        segmento.look +
+        " a " +
+        posizione.toFixed(2) +
+        " s" +
+        " (inizio timeline " +
+        segmento.inizio.toFixed(2) +
+        " s)",
+    );
+  }
+
   const evoluzione = evoluzioneSegmento(segmento, posizione);
-  const look = lookConEvoluzione(segmento.look, evoluzione);
+  const look = lookConEvoluzione(segmento.look, evoluzione, segmento.override);
 
   // all'inizio non c'è un look precedente da sfumare
-  const mescolanza = indice === 0
-    ? 1
-    : constrain((posizione - segmento.inizio) / TRANSIZIONE, 0, 1);
+  const mescolanza =
+    indice === 0
+      ? 1
+      : constrain((posizione - segmento.inizio) / TRANSIZIONE, 0, 1);
 
   if (mescolanza >= 1) {
     return {
@@ -572,6 +669,9 @@ function lookAttivo(posizione) {
       nome: segmento.look,
       evoluzione: evoluzione,
       chiave: indice + "|1.00|" + evoluzione.toFixed(2) + "|0.00",
+      ondaAttuale: look,
+      ondaPrecedente: null,
+      mescolanzaOnda: 1,
     };
   }
 
@@ -584,15 +684,24 @@ function lookAttivo(posizione) {
   const precedente = lookConEvoluzione(
     segmentoPrecedente.look,
     evoluzionePrecedente,
+    segmentoPrecedente.override,
   );
 
   return {
     look: mescolaLook(precedente, look, mescolanza),
     nome: segmento.look,
     evoluzione: evoluzione,
-    chiave: indice + "|" + mescolanza.toFixed(2)
-      + "|" + evoluzione.toFixed(2)
-      + "|" + evoluzionePrecedente.toFixed(2),
+    chiave:
+      indice +
+      "|" +
+      mescolanza.toFixed(2) +
+      "|" +
+      evoluzione.toFixed(2) +
+      "|" +
+      evoluzionePrecedente.toFixed(2),
+    ondaAttuale: look,
+    ondaPrecedente: precedente,
+    mescolanzaOnda: mescolanza,
   };
 }
 
@@ -601,7 +710,11 @@ function mescolaLook(da, a, t) {
   return {
     nome: a.nome,
     pioggiaScuro: lerpColor(colore(da.pioggiaScuro), colore(a.pioggiaScuro), t),
-    pioggiaChiaro: lerpColor(colore(da.pioggiaChiaro), colore(a.pioggiaChiaro), t),
+    pioggiaChiaro: lerpColor(
+      colore(da.pioggiaChiaro),
+      colore(a.pioggiaChiaro),
+      t,
+    ),
     crestaScura: lerpColor(colore(da.crestaScura), colore(a.crestaScura), t),
     crestaChiara: lerpColor(colore(da.crestaChiara), colore(a.crestaChiara), t),
     corpoSuperficie: lerpColor(
@@ -610,25 +723,20 @@ function mescolaLook(da, a, t) {
       t,
     ),
     corpoFondo: lerpColor(colore(da.corpoFondo), colore(a.corpoFondo), t),
-    caratteriPioggia: t < 0.5
-      ? da.caratteriPioggia
-      : a.caratteriPioggia,
+    caratteriPioggia: t < 0.5 ? da.caratteriPioggia : a.caratteriPioggia,
     densita: lerp(da.densita, a.densita, t),
     velocita: lerp(da.velocita, a.velocita, t),
     lunghezzaBase: round(lerp(da.lunghezzaBase, a.lunghezzaBase, t)),
     lunghezzaBanda: round(lerp(da.lunghezzaBanda, a.lunghezzaBanda, t)),
     vento: lerp(da.vento, a.vento, t),
-    ventoOscillazione: lerp(
-      da.ventoOscillazione,
-      a.ventoOscillazione,
-      t,
-    ),
+    ventoOscillazione: lerp(da.ventoOscillazione, a.ventoOscillazione, t),
     ventoVelocita: lerp(da.ventoVelocita, a.ventoVelocita, t),
     scia: round(lerp(da.scia, a.scia, t)),
-    ondaAltezza: lerp(da.ondaAltezza, a.ondaAltezza, t),
-    ondaLarghezza: lerp(da.ondaLarghezza, a.ondaLarghezza, t),
-    ondaVelocita: lerp(da.ondaVelocita, a.ondaVelocita, t),
-    tremolio: lerp(da.tremolio, a.tremolio, t),
+    passoCorpo: round(lerp(da.passoCorpo, a.passoCorpo, t)),
+    evoluzione: lerp(da.evoluzione, a.evoluzione, t),
+    piccoAltezza: lerp(da.piccoAltezza, a.piccoAltezza, t),
+    // ondaAltezza, ondaLarghezza, ondaVelocita e tremolio non si interpolano:
+    // le due forme d'onda si fondono in calcolaSuperficie, ognuna con la sua fase
     luccichio: lerp(da.luccichio, a.luccichio, t),
   };
 }
@@ -636,7 +744,7 @@ function mescolaLook(da, a, t) {
 // ============================================================
 // SUPERFICIE  -  lo spettro diventa il profilo dell'acqua
 // ============================================================
-function calcolaSuperficie(dt, look) {
+function calcolaSuperficie(dt, attivo) {
   // i bassi gonfiano lentamente tutta la superficie
   let sommaBassi = 0;
 
@@ -654,31 +762,73 @@ function calcolaSuperficie(dt, look) {
     TEMPO_BASSO_DISCESA,
   );
 
+  // il tremore si accende all'ingresso del look e si smorza da solo;
+  // è tanto più debole quanto meno cambia l'altezza dell'onda
+  let ampiezzaTremore = 0;
+
+  if (attivo.ondaPrecedente) {
+    const tempoDallIngresso = attivo.mescolanzaOnda * TRANSIZIONE;
+    // il limite evita che l'onda evoluta renda il tremore spropositato
+    const cambioOnda = Math.min(
+      1,
+      Math.abs(
+        attivo.ondaAttuale.ondaAltezza - attivo.ondaPrecedente.ondaAltezza,
+      ),
+    );
+
+    ampiezzaTremore =
+      TREMOLE_AMPIEZZA *
+      cambioOnda *
+      Math.exp(-tempoDallIngresso / TREMOLE_SMARZIMENTO);
+  }
+
+  const faseTremore = attivo.mescolanzaOnda * TRANSIZIONE * TREMOLE_FREQUENZA;
+
   for (let c = 0; c < COLONNE; c++) {
     const valore = valoreColonna(c);
 
-    // onda del look, con una seconda armonica più o meno marcata;
-    // anche nel silenzio la superficie resta viva
-    const ondulazione = sin(
-      c * look.ondaLarghezza + tempo * look.ondaVelocita,
-    ) * look.ondaAltezza
-      + sin(
-        c * look.ondaLarghezza * 2.7 - tempo * look.ondaVelocita * 1.6,
-      ) * look.ondaAltezza * look.tremolio;
+    // ogni onda conserva la sua fase: si mescolano i valori, non la larghezza
+    // e la velocità, così non c'è più lo scorrimento che sembrava un terremoto
+    const ondaAttuale = ondulazioneColonna(c, attivo.ondaAttuale);
+    const ondaPrecedente = attivo.ondaPrecedente
+      ? ondulazioneColonna(c, attivo.ondaPrecedente)
+      : ondaAttuale;
+    const ondulazione = lerp(
+      ondaPrecedente,
+      ondaAttuale,
+      attivo.mescolanzaOnda,
+    );
 
-    const riga = RIGA_ACQUA
-      - valore * ALTEZZA_SPETTRO
-      - bassoSmussato * ALTEZZA_BASSO
-      + ondulazione
-      + spostamenti[c];
+    // la fase dipende dal tempo del brano: in pausa il tremore si ferma
+    const tremore = ampiezzaTremore * sin(faseTremore + c * TREMOLE_SFASAMENTO);
+
+    const riga =
+      RIGA_ACQUA -
+      valore * ALTEZZA_SPETTRO * attivo.look.piccoAltezza -
+      bassoSmussato * ALTEZZA_BASSO +
+      ondulazione +
+      tremore +
+      spostamenti[c];
 
     superficie[c] = constrain(riga, RIGA_MINIMA, RIGA_MASSIMA);
   }
 }
 
+// onda del look, con una seconda armonica più o meno marcata;
+// anche nel silenzio la superficie resta viva
+function ondulazioneColonna(colonna, look) {
+  return (
+    sin(colonna * look.ondaLarghezza + tempo * look.ondaVelocita) *
+      look.ondaAltezza +
+    sin(colonna * look.ondaLarghezza * 2.7 - tempo * look.ondaVelocita * 1.6) *
+      look.ondaAltezza *
+      look.tremolio
+  );
+}
+
 // valore interpolato fra due bande vicine: la curva resta morbida
 function valoreColonna(colonna) {
-  const posizione = colonna / (COLONNE - 1) * (NUM_BANDE - 1);
+  const posizione = (colonna / (COLONNE - 1)) * (NUM_BANDE - 1);
   const prima = floor(posizione);
   const seconda = Math.min(prima + 1, NUM_BANDE - 1);
   const frazione = posizione - prima;
@@ -701,8 +851,8 @@ function aggiornaIncrespature(dt) {
       continue;
     }
 
-    const ampiezza = increspatura.forza
-      * Math.exp(-increspatura.tempo / TEMPO_DECADIMENTO);
+    const ampiezza =
+      increspatura.forza * Math.exp(-increspatura.tempo / TEMPO_DECADIMENTO);
 
     const prima = Math.max(0, increspatura.colonna - RAGGIO_INCRESPATURA);
     const ultima = Math.min(
@@ -711,8 +861,8 @@ function aggiornaIncrespature(dt) {
     );
 
     for (let c = prima; c <= ultima; c++) {
-      const distanza = Math.abs(c - increspatura.colonna)
-        / (RAGGIO_INCRESPATURA + 1);
+      const distanza =
+        Math.abs(c - increspatura.colonna) / (RAGGIO_INCRESPATURA + 1);
       const peso = (1 - distanza) * (1 - distanza);
 
       spostamenti[c] -= ampiezza * peso;
@@ -741,16 +891,18 @@ function aggiornaPioggia(dt, look) {
 
   if (puoPiovere) {
     for (let b = 0; b < NUM_BANDE; b++) {
-      const probabilita = lerp(PROBABILITA_MIN, PROBABILITA_MAX, bande[b])
-        * look.densita * fattoreAmpiezza;
+      const probabilita =
+        lerp(PROBABILITA_MIN, PROBABILITA_MAX, bande[b]) *
+        look.densita *
+        fattoreAmpiezza;
 
       if (random() < probabilita * dt) creaGoccia(b, undefined, look);
     }
   }
 
   // il vento del look vale per tutte le gocce, comprese quelle già in volo
-  const vento = look.vento
-    + sin(tempo * look.ventoVelocita) * look.ventoOscillazione;
+  const vento =
+    look.vento + sin(tempo * look.ventoVelocita) * look.ventoOscillazione;
 
   for (let i = gocce.length - 1; i >= 0; i--) {
     const goccia = gocce[i];
@@ -773,8 +925,8 @@ function aggiornaPioggia(dt, look) {
 
     // portata via dal vento oltre un lato: la goccia è persa
     if (
-      goccia.x < -CELLA_LARGHEZZA
-      || goccia.x > AREA_LARGHEZZA + CELLA_LARGHEZZA
+      goccia.x < -CELLA_LARGHEZZA ||
+      goccia.x > AREA_LARGHEZZA + CELLA_LARGHEZZA
     ) {
       gocce.splice(i, 1);
       continue;
@@ -806,16 +958,21 @@ function creaGoccia(banda, yIniziale, look) {
 
   const valore = bande[banda];
 
+  // nel PIANO_BASSO che sale, sempre più gocce usano i caratteri sottili
+  const caratteri =
+    random() < look.evoluzione ? PB_CARATTERI_ACUTI : look.caratteriPioggia;
+
   // posizione, carattere, velocità, lunghezza e tono scelti una volta sola
   gocce.push({
     x: (banda + random()) * LARGHEZZA_ZONA,
     y: yIniziale === undefined ? -CELLA_ALTEZZA : yIniziale,
-    velocita: random(VELOCITA_PIOGGIA_MIN, VELOCITA_PIOGGIA_MAX)
-      * look.velocita,
-    carattere: random(look.caratteriPioggia),
-    lunghezza: look.lunghezzaBase
-      + (valore > 0.5 ? 1 : 0)
-      + (valore > 0.8 ? look.lunghezzaBanda : 0),
+    velocita:
+      random(VELOCITA_PIOGGIA_MIN, VELOCITA_PIOGGIA_MAX) * look.velocita,
+    carattere: random(caratteri),
+    lunghezza:
+      look.lunghezzaBase +
+      (valore > 0.5 ? 1 : 0) +
+      (valore > 0.8 ? look.lunghezzaBanda : 0),
     indiceColore: floor(random(coloriPioggia.length)),
     scia: [],
     tempoScia: 0,
@@ -842,11 +999,7 @@ function disegnaAcqua(look) {
     indiceCresta = constrain(indiceCresta, 0, PASSI_CRESTA - 1);
 
     fill(coloriCresta[indiceCresta]);
-    text(
-      "~",
-      x,
-      ORIGINE_AREA_Y + (riga + 0.5) * CELLA_ALTEZZA,
-    );
+    text("~", x, ORIGINE_AREA_Y + (riga + 0.5) * CELLA_ALTEZZA);
 
     // corpo: due righe di raccordo, poi una rampa di punti sempre più rada
     for (let r = floor(riga) + 1; r < RIGHE; r++) {
@@ -857,23 +1010,19 @@ function disegnaAcqua(look) {
         carattere = "-";
       } else if (profondita < 2.5) {
         carattere = "=";
-      } else if (profondita < 4 || (r + c) % 2 === 0) {
+      } else if (profondita < 4 || (r + c) % look.passoCorpo === 0) {
         carattere = ".";
       } else {
         continue;
       }
 
       let indiceCorpo = floor(
-        profondita / (RIGHE - riga) * (PASSI_CORPO - 1),
+        (profondita / (RIGHE - riga)) * (PASSI_CORPO - 1),
       );
       indiceCorpo = constrain(indiceCorpo, 0, PASSI_CORPO - 1);
 
       fill(coloriCorpo[indiceCorpo]);
-      text(
-        carattere,
-        x,
-        ORIGINE_AREA_Y + (r + 0.5) * CELLA_ALTEZZA,
-      );
+      text(carattere, x, ORIGINE_AREA_Y + (r + 0.5) * CELLA_ALTEZZA);
     }
   }
 }
@@ -884,9 +1033,7 @@ function disegnaPioggia() {
   for (const goccia of gocce) {
     // la scia usa toni sempre più vicini al fondo: nessuna trasparenza
     for (let k = 0; k < goccia.scia.length; k++) {
-      const indice = floor(
-        k / goccia.scia.length * (PASSI_SCIA - 1),
-      );
+      const indice = floor((k / goccia.scia.length) * (PASSI_SCIA - 1));
 
       fill(coloriScie[indice]);
       text(
@@ -903,11 +1050,7 @@ function disegnaPioggia() {
 
       if (y < 0) continue;
 
-      text(
-        goccia.carattere,
-        ORIGINE_AREA_X + goccia.x,
-        ORIGINE_AREA_Y + y,
-      );
+      text(goccia.carattere, ORIGINE_AREA_X + goccia.x, ORIGINE_AREA_Y + y);
     }
   }
 }
@@ -938,20 +1081,10 @@ function disegnaFine() {
   );
 
   // velo scuro sopra l'acqua ferma, poi le scritte che affiorano piano
-  fill(
-    red(coloreFondo),
-    green(coloreFondo),
-    blue(coloreFondo),
-    220 * alfa,
-  );
+  fill(red(coloreFondo), green(coloreFondo), blue(coloreFondo), 220 * alfa);
   rect(ORIGINE_AREA_X, ORIGINE_AREA_Y, AREA_LARGHEZZA, AREA_ALTEZZA);
 
-  fill(
-    red(coloreAvviso),
-    green(coloreAvviso),
-    blue(coloreAvviso),
-    255 * alfa,
-  );
+  fill(red(coloreAvviso), green(coloreAvviso), blue(coloreAvviso), 255 * alfa);
 
   textSize(DIMENSIONE_FINE);
   text("FINE", 0, Y_FINE);
@@ -983,11 +1116,7 @@ function disegnaDebug(posizione, attivo) {
   text("look " + attivo.nome, x, y);
   y += ALTEZZA_RIGA_DEBUG;
 
-  text(
-    "evoluzione PIANO_BASSO " + attivo.evoluzione.toFixed(2),
-    x,
-    y,
-  );
+  text("evoluzione PIANO_BASSO " + attivo.evoluzione.toFixed(2), x, y);
   y += ALTEZZA_RIGA_DEBUG;
 
   text("stato " + stato, x, y);
@@ -997,11 +1126,7 @@ function disegnaDebug(posizione, attivo) {
   y += ALTEZZA_RIGA_DEBUG + 4;
 
   for (let i = 0; i < BANDE_DEBUG; i++) {
-    text(
-      barra(bande[i]) + " " + bande[i].toFixed(2),
-      x,
-      y,
-    );
+    text(barra(bande[i]) + " " + bande[i].toFixed(2), x, y);
     y += ALTEZZA_RIGA_DEBUG;
   }
 
@@ -1036,11 +1161,7 @@ function preparaTavolozze(look) {
 
   for (let i = 0; i < PASSI_COLORE_PIOGGIA; i++) {
     coloriPioggia.push(
-      lerpColor(
-        pioggiaScuro,
-        pioggiaChiaro,
-        i / (PASSI_COLORE_PIOGGIA - 1),
-      ),
+      lerpColor(pioggiaScuro, pioggiaChiaro, i / (PASSI_COLORE_PIOGGIA - 1)),
     );
   }
 
@@ -1048,11 +1169,7 @@ function preparaTavolozze(look) {
 
   for (let i = 0; i < PASSI_CRESTA; i++) {
     coloriCresta.push(
-      lerpColor(
-        crestaScura,
-        crestaChiara,
-        i / (PASSI_CRESTA - 1),
-      ),
+      lerpColor(crestaScura, crestaChiara, i / (PASSI_CRESTA - 1)),
     );
   }
 
@@ -1060,11 +1177,7 @@ function preparaTavolozze(look) {
 
   for (let i = 0; i < PASSI_CORPO; i++) {
     coloriCorpo.push(
-      lerpColor(
-        corpoSuperficie,
-        corpoFondo,
-        i / (PASSI_CORPO - 1),
-      ),
+      lerpColor(corpoSuperficie, corpoFondo, i / (PASSI_CORPO - 1)),
     );
   }
 
@@ -1073,11 +1186,7 @@ function preparaTavolozze(look) {
 
   for (let i = 0; i < PASSI_SCIA; i++) {
     coloriScie.push(
-      lerpColor(
-        pioggiaScuro,
-        coloreFondo,
-        1 - i / (PASSI_SCIA - 1),
-      ),
+      lerpColor(pioggiaScuro, coloreFondo, 1 - i / (PASSI_SCIA - 1)),
     );
   }
 }
@@ -1090,10 +1199,12 @@ function colore(valore) {
 // ============================================================
 // INTERAZIONE E FINESTRA
 // ============================================================
-function mousePressed() {
+async function mousePressed() {
   if (!brano) return;
 
-  userStartAudio(); // il browser tiene l'audio sospeso fino al primo clic
+  // il contesto audio si sblocca in modo asincrono: play() deve attendere
+  // che sia davvero attivo, altrimenti il primo clic resta senza suono
+  await userStartAudio();
 
   if (stato === STATO.INIZIO) {
     avvia();
@@ -1101,10 +1212,7 @@ function mousePressed() {
     mettiInPausa();
   } else if (stato === STATO.PAUSA) {
     riprendi();
-  } else if (
-    stato === STATO.FINITO
-    && tempoDopoFine >= ATTESA_DOPO_FINE
-  ) {
+  } else if (stato === STATO.FINITO && tempoDopoFine >= ATTESA_DOPO_FINE) {
     riavvia();
   }
 }
@@ -1147,6 +1255,7 @@ function azzeraTutto() {
   bassoSmussato = 0;
   ampiezzaSmussata = 0;
   tempo = 0;
+  ultimoIndiceLook = -1;
   chiaveTavolozza = "";
   popolaPioggia(LOOK.INIZIO);
 }
@@ -1210,4 +1319,3 @@ function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
   // le posizioni sono relative all'area 800x600: non serve altro
 }
-
